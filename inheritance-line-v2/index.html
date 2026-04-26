@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>LINE 相続診断システム 構築のご提案 v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1E3A8A;
+    --navy-deep: #142A5C;
+    --line-green: #06C755;
+    --green: #10B981;
+    --yellow: #F59E0B;
+    --red: #EF4444;
+    --gray: #4B5563;
+    --gray-light: #9CA3AF;
+    --soft-bg: #F8FAFC;
+    --white: #FFFFFF;
+    --black: #111827;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--black);
+    background: #E5E7EB;
+    line-height: 1.6;
+    padding: 24px 12px;
+  }
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--white);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  /* === ヘッダー === */
+  .header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 24px 36px 20px;
+  }
+  .header .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-size: 11px;
+    margin-bottom: 16px;
+  }
+  .header .meta .left { line-height: 1.7; }
+  .header .meta .right { text-align: right; line-height: 1.7; }
+  .header .meta .to { font-size: 13px; font-weight: 700; margin-top: 4px; }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+  .header .subtitle {
+    background: var(--navy-deep);
+    margin: 18px -36px -20px;
+    padding: 12px 36px;
+    font-size: 13px;
+  }
+  .v-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* === セクション共通 === */
+  .section { padding: 28px 36px; }
+  .section + .section { padding-top: 0; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 8px;
+  }
+  .section-head .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 14px;
+    margin-right: 10px;
+  }
+  .section-head h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* === メインビジュアル === */
+  .visual {
+    margin: 0 36px;
+    background: var(--soft-bg);
+    border: 1.5px solid var(--navy);
+    border-radius: 4px;
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--gray);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .visual .ph { font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+
+  /* === 2カラム === */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .col-card {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.8;
+  }
+  .col-card ul { padding-left: 18px; }
+  .col-card li { margin-bottom: 4px; }
+
+  /* === ステップフロー === */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .step {
+    background: var(--soft-bg);
+    border: 1.2px solid var(--navy);
+    border-radius: 4px;
+    padding: 14px 8px;
+    text-align: center;
+    position: relative;
+  }
+  .step .icon {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .step .label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 4px;
+  }
+  .step .desc {
+    font-size: 10.5px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+  .step:not(:last-child)::after {
+    content: '▶';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--navy);
+    font-size: 10px;
+    z-index: 1;
+  }
+
+  /* === 期待効果カード === */
+  .benefits {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .benefit {
+    display: flex;
+    border: 1.5px solid var(--green);
+    border-radius: 4px;
+    background: var(--white);
+    overflow: hidden;
+  }
+  .benefit .badge {
+    background: var(--green);
+    color: var(--white);
+    font-weight: 900;
+    font-size: 14px;
+    padding: 12px 4px;
+    width: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .benefit .body {
+    padding: 8px 8px 8px 10px;
+    flex: 1;
+  }
+  .benefit .title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 3px;
+  }
+  .benefit .desc {
+    font-size: 10px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  /* === スケジュール表 === */
+  .schedule {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .schedule td {
+    padding: 8px 12px;
+    vertical-align: middle;
+  }
+  .schedule .week {
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 700;
+    width: 80px;
+    text-align: center;
+  }
+  .schedule .desc { background: var(--soft-bg); }
+  .schedule tr + tr td { border-top: 2px solid var(--white); }
+
+  /* === コスト表 === */
+  .cost {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .cost td {
+    padding: 8px 12px;
+    vertical-align: middle;
+  }
+  .cost .label { background: var(--soft-bg); }
+  .cost .price { width: 130px; text-align: center; font-weight: 700; color: var(--white); font-size: 14px; }
+  .cost .price.green { background: var(--green); }
+  .cost .price.yellow { background: var(--yellow); }
+  .cost .price.red { background: var(--red); }
+  .cost tr + tr td { border-top: 2px solid var(--white); }
+  .cost-note {
+    font-size: 10.5px;
+    color: var(--gray);
+    margin-top: 8px;
+  }
+
+  /* === 投資・次のステップ === */
+  .closing {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .invest {
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 6px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .invest .label { font-size: 12px; font-weight: 700; }
+  .invest .amount {
+    font-size: 28px;
+    font-weight: 900;
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+  .next {
+    background: var(--white);
+    border: 1.5px solid var(--navy);
+    border-radius: 6px;
+    padding: 14px 18px;
+  }
+  .next .label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .next ol {
+    font-size: 12px;
+    padding-left: 18px;
+    line-height: 1.8;
+  }
+
+  /* === 法務対応セクション === */
+  .legal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .legal-item {
+    background: #FFF7ED;
+    border-left: 3px solid var(--yellow);
+    padding: 10px 14px;
+    font-size: 11.5px;
+  }
+  .legal-item .ttl {
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 3px;
+    font-size: 12px;
+  }
+  .legal-item .desc {
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* === 注記 === */
+  .notes {
+    padding: 4px 36px 0;
+    font-size: 10.5px;
+    color: var(--gray);
+    line-height: 1.7;
+  }
+  .notes p + p { margin-top: 2px; }
+
+  /* === フッター === */
+  .footer {
+    background: var(--navy-deep);
+    color: var(--white);
+    padding: 18px 36px;
+    margin-top: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 11px;
+  }
+  .footer .left .name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .footer .left .biz { font-size: 11px; opacity: 0.9; }
+  .footer .right { text-align: right; line-height: 1.7; }
+
+  /* === 印刷スタイル === */
+  @media print {
+    body { background: var(--white); padding: 0; }
+    .page { box-shadow: none; max-width: 100%; }
+    @page { size: A4 portrait; margin: 8mm; }
+    .no-print { display: none; }
+  }
+
+  /* レスポンシブ */
+  @media (max-width: 720px) {
+    .steps, .benefits, .legal-grid { grid-template-columns: 1fr 1fr; }
+    .closing, .two-col { grid-template-columns: 1fr; }
+    .step:nth-child(2)::after { display: none; }
+  }
+  @media (max-width: 480px) {
+    .steps, .benefits, .legal-grid { grid-template-columns: 1fr; }
+    .step::after { display: none; }
+    .header { padding: 18px 20px; }
+    .section { padding: 20px; }
+    .footer { padding: 16px 20px; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .footer .right { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ヘッダー -->
+  <header class="header">
+    <div class="meta">
+      <div class="left">
+        2026年4月26日
+        <div class="to">柴田行政書士事務所　柴田 駿 様</div>
+      </div>
+      <div class="right">
+        <div><strong>株式会社 Re-rail</strong></div>
+        <div>https://re-rail.co.jp/</div>
+        <div>rerail.office@gmail.com</div>
+      </div>
+    </div>
+    <h1>LINE 相続診断システム<br>構築のご提案<span class="v-badge">v2</span></h1>
+    <div class="subtitle">紙のチェックリストを「LINEで完結する見込み顧客発掘ツール」へ</div>
+  </header>
+
+  <!-- メインビジュアル -->
+  <div class="visual">
+    <div class="ph">［ メインビジュアル：ChatGPT 2.0 で生成 ］</div>
+    <div>プロンプトは別紙『image-prompts.md』をご参照ください。<br>確定後、この枠に画像を差し込みます。</div>
+  </div>
+
+  <!-- 1+2 課題＋提案 -->
+  <section class="section">
+    <div class="two-col">
+      <div>
+        <div class="section-head"><span class="num">1</span><h2>現状の課題</h2></div>
+        <div class="col-card">
+          <ul>
+            <li>紙PDFは配布後の効果測定ができない</li>
+            <li>採点をご相談者が自ら行う必要があり、最後まで辿り着かない方が多い</li>
+            <li>連絡先が事務所に届かず、能動的なフォローアップができない</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="section-head"><span class="num">2</span><h2>ご提案</h2></div>
+        <div class="col-card">
+          LINEだけで完結する自動診断システム。<br>
+          紙と同じ10問をLINEで1問ずつ案内し、自動採点して信号別の結果を即時返信。お客様情報はそのまま事務所のCRMへ蓄積されます。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 システム構成 -->
+  <section class="section">
+    <div class="section-head"><span class="num">3</span><h2>システム構成（4ステップ）</h2></div>
+    <div class="steps">
+      <div class="step">
+        <div class="icon">①</div>
+        <div class="label">友だち追加</div>
+        <div class="desc">QR / LP / SNS<br>から登録</div>
+      </div>
+      <div class="step">
+        <div class="icon">②</div>
+        <div class="label">10問に回答</div>
+        <div class="desc">LINE内で<br>1問1答（約3分）</div>
+      </div>
+      <div class="step">
+        <div class="icon">③</div>
+        <div class="label">自動採点</div>
+        <div class="desc">緑 / 黄 / 赤の<br>3段階判定</div>
+      </div>
+      <div class="step">
+        <div class="icon">④</div>
+        <div class="label">結果＋CTA</div>
+        <div class="desc">事務所CRMに<br>自動リスト化</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 期待効果 -->
+  <section class="section">
+    <div class="section-head"><span class="num">4</span><h2>期待効果</h2></div>
+    <div class="benefits">
+      <div class="benefit">
+        <div class="badge">24h</div>
+        <div class="body">
+          <div class="title">365日 自動応対</div>
+          <div class="desc">夜間・休日も対応</div>
+        </div>
+      </div>
+      <div class="benefit">
+        <div class="badge">自動</div>
+        <div class="body">
+          <div class="title">見込みリスト化</div>
+          <div class="desc">信号別にセグメント保存</div>
+        </div>
+      </div>
+      <div class="benefit">
+        <div class="badge">UP</div>
+        <div class="body">
+          <div class="title">相談 CV向上</div>
+          <div class="desc">黄・赤信号に即CTA</div>
+        </div>
+      </div>
+      <div class="benefit">
+        <div class="badge">両立</div>
+        <div class="body">
+          <div class="title">紙との併用OK</div>
+          <div class="desc">対面と非対面を統合</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5+6 スケジュール＋コスト -->
+  <section class="section">
+    <div class="two-col">
+      <div>
+        <div class="section-head"><span class="num">5</span><h2>スケジュール（4週間）</h2></div>
+        <table class="schedule">
+          <tr><td class="week">Week 1</td><td class="desc">要件確定 / 法務素材 / 環境構築</td></tr>
+          <tr><td class="week">Week 2</td><td class="desc">LIFFアプリ / 採点 / D1 / Reply</td></tr>
+          <tr><td class="week">Week 3</td><td class="desc">管理画面 / Push配信 / QA</td></tr>
+          <tr><td class="week">Week 4</td><td class="desc">納品 / 引き継ぎ / 公開</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="section-head"><span class="num">6</span><h2>ランニングコスト</h2></div>
+        <table class="cost">
+          <tr><td class="label">〜200人/月</td><td class="price green">¥0</td></tr>
+          <tr><td class="label">200〜5,000Push通/月</td><td class="price yellow">¥5,000</td></tr>
+          <tr><td class="label">大規模拡張時</td><td class="price red">¥15,000〜</td></tr>
+        </table>
+        <div class="cost-note">※ Reply API中心の設計により無料枠を最大限活用</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 法務・コンプライアンス対応（v2 追加） -->
+  <section class="section">
+    <div class="section-head"><span class="num">7</span><h2>法務・コンプライアンス対応 <span style="font-size:11px;color:var(--gray);font-weight:400;">— v2で強化</span></h2></div>
+    <div class="legal-grid">
+      <div class="legal-item">
+        <div class="ttl">🛡 個人情報保護法 対応</div>
+        <div class="desc">利用目的の明示・同意UI・越境移転同意・削除請求窓口・保管期間（24ヶ月）を実装</div>
+      </div>
+      <div class="legal-item">
+        <div class="ttl">⚖️ 行政書士法・税理士法配慮</div>
+        <div class="desc">「法律相談ではない」旨の明記、税額試算の文言は提携税理士へ送客誘導</div>
+      </div>
+      <div class="legal-item">
+        <div class="ttl">📜 利用規約・プライバシーポリシー</div>
+        <div class="desc">柴田事務所監修の上で公開。リッチメニューと開始画面・結果画面に常設リンク</div>
+      </div>
+      <div class="legal-item">
+        <div class="ttl">👴 高齢者・代理人配慮</div>
+        <div class="desc">フォント16px以上、判断能力ある代理人利用の同意、強引なPush配信を避ける運用ルール</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ご投資・次のステップ -->
+  <section class="section">
+    <div class="closing">
+      <div class="invest">
+        <div class="label">ご投資金額</div>
+        <div class="amount">別途ご提示</div>
+      </div>
+      <div class="next">
+        <div class="label">次のステップ</div>
+        <ol>
+          <li>本提案へのご感触のフィードバック</li>
+          <li>詳細打ち合わせ（オンライン60分）</li>
+          <li>ご契約・着手</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 注記 -->
+  <div class="notes section" style="padding-top:0;">
+    <p>※ 本提案はLINE公式アカウント＋セルフホスト型バックエンド（Cloudflare無料枠）を基盤とし、月額固定費を最小化する設計です。</p>
+    <p>※ 本構成は将来のLINE MINI App化にもコードがそのまま流用可能で、段階的な拡張に対応します。</p>
+    <p>※ 詳細仕様・お見積金額は別途打ち合わせにてご相談させていただきます。</p>
+  </div>
+
+  <!-- フッター -->
+  <footer class="footer">
+    <div class="left">
+      <div class="name">株式会社 Re-rail</div>
+      <div class="biz">AI顧問事業 ／ AI動画制作 ／ AIウェブアプリ開発 ／ AIセミナー</div>
+    </div>
+    <div class="right">
+      <div>https://re-rail.co.jp/</div>
+      <div>rerail.office@gmail.com</div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
